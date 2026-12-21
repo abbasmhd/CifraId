@@ -361,6 +361,18 @@ dotnet test tests/CifraId.Core.Tests/CifraId.Core.Tests.csproj
 dotnet test tests/CifraId.AspNetCore.Tests/CifraId.AspNetCore.Tests.csproj
 ```
 
+## Running benchmarks
+
+The `benchmarks/CifraId.Benchmarks` project uses [BenchmarkDotNet](https://benchmarkdotnet.org/) to compare `Encoder` and `ServiceBenchmarks` against their `NoOp` counterparts. It is not packable and is not a test project.
+
+Always run in Release configuration:
+
+```shell
+dotnet run --project benchmarks/CifraId.Benchmarks -c Release -- --filter *EncoderBenchmarks*
+```
+
+Use `--filter *ServiceBenchmarks*` for service-level benchmarks, or omit `--filter` to run everything. Add `--job short` for a quick smoke run. Results are written to `BenchmarkDotNet.Artifacts/`, which is git-ignored.
+
 ## Packing NuGet packages
 
 ```shell
