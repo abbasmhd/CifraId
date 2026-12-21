@@ -31,6 +31,7 @@
   <ItemGroup>
     <Compile Include="..\CifraId.Tests\TestModels.cs" Link="TestModels.cs" />
     <Compile Include="..\CifraId.Tests\ModelBinderTests.cs" Link="ModelBinderTests.cs" />
+    <Compile Include="..\CifraId.Tests\ParameterModelBinderTests.cs" Link="ParameterModelBinderTests.cs" />
   </ItemGroup>
 
 </Project>
