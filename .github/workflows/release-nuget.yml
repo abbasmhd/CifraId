@@ -16,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -60,23 +61,23 @@ jobs:
             -p:Version="$VERSION" -p:PackageVersion="$VERSION" \
             --no-build
 
+      - name: NuGet login (trusted publishing)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push packages to NuGet.org
-        env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "Missing repository secret NUGET_API_KEY."
-            exit 1
-          fi
           set -e
           shopt -s nullglob
           for f in ./artifacts/*.nupkg; do
-            dotnet nuget push "$f" --api-key "$NUGET_API_KEY" \
+            dotnet nuget push "$f" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
               --source https://api.nuget.org/v3/index.json \
               --skip-duplicate
           done
           for f in ./artifacts/*.snupkg; do
-            dotnet nuget push "$f" --api-key "$NUGET_API_KEY" \
+            dotnet nuget push "$f" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" \
               --source https://api.nuget.org/v3/index.json \
               --skip-duplicate
           done
