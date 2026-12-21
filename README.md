@@ -9,7 +9,7 @@ ASP.NET Core and System.Text.Json support for **reversible obfuscated ID seriali
 
 **GitHub:** [github.com/abbasmhd/CifraId](https://github.com/abbasmhd/CifraId) · **Issues & discussions:** use the repository [Issues](https://github.com/abbasmhd/CifraId/issues) tab.
 
-CifraId hides raw integer database IDs from API consumers by encoding them as numeric-looking strings. Mark your DTO properties with `[CifraId]` and the library handles JSON serialization, deserialization, and query-string model binding automatically.
+CifraId hides raw integer database IDs from API consumers by encoding them as numeric-looking strings. Mark your DTO properties with `[CifraId]` and the library handles JSON serialization, deserialization, and query-string model binding automatically. For single action parameters, use `[FromCifraId]`.
 
 | Package | Purpose |
 |---|---|
@@ -190,6 +190,7 @@ Registers:
 
 - ASP.NET Core JSON converter wiring for MVC and minimal APIs
 - `CifraIdModelBinderProvider`
+- `[FromCifraId]` parameter binding
 - all core services when using `AddCifraId(...)`
 
 ## JSON behavior
@@ -244,6 +245,34 @@ GET /api/orders/search?orderId=676737415167
 ```
 
 Invalid encoded values add model-state errors.
+
+## Parameter binding with `[FromCifraId]`
+
+Use `[FromCifraId]` on a single action parameter to bind and decode an encoded value, similar to `[FromQuery]`. The raw value is read from route, query, or other value providers:
+
+```csharp
+using CifraId.Attributes;
+
+[HttpGet("{orderId}")]
+public ActionResult<OrderResponseDto> GetOrder([FromCifraId] int orderId)
+{
+    return Ok(new OrderResponseDto
+    {
+        OrderId = orderId,
+        CustomerName = "Alice",
+        Status = OrderStatus.Processing,
+        TotalAmount = 99.99m,
+    });
+}
+```
+
+Supported parameter types:
+
+- `int` and `int?`
+- `long` and `long?`
+- enum and nullable enum
+
+Other types, such as `string`, add a model-state error. A missing value for a non-nullable parameter also adds a model-state error. Nullable parameters bind to `null` when the value is missing.
 
 ## Manual service usage
 

@@ -16,6 +16,13 @@ public class OrderResponseDto
 
     [CifraId]
     public int? AssignedAgentId { get; set; }
+
+    // Decoded (raw) values, shown alongside the encoded ones for demo/debugging.
+    public int DecodedOrderId { get; set; }
+
+    public OrderStatus DecodedStatus { get; set; }
+
+    public int? DecodedAssignedAgentId { get; set; }
 }
 
 public class OrderQueryDto
